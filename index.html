@@ -41,6 +41,8 @@
   .remain b{font-size:34px;color:#C0392B;margin:0 2px}
   .gnotes{margin:0;font-size:13.5px;color:#222;line-height:1.6}
   .agenote{display:block;margin:10px 0;padding:8px 10px;border:2px solid #C0392B;border-radius:10px;background:#fff5f3;color:#C0392B;font-weight:700;font-size:15px;text-align:left}
+  .agenote.top{margin:0 0 14px;font-size:14px}
+  .order{text-align:center;font-size:14px;font-weight:700;color:#C0392B;margin:0 0 10px}
   .hist{margin-top:12px !important}
   .hist li{font-size:13px !important;padding:6px 0 !important}
   .stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
@@ -124,6 +126,8 @@
   <div id="loading">読み込み中…</div>
   <div id="app" class="hidden">
     <div id="banner"></div>
+    <!-- 11/30ご指示：20歳以上の注意は最初の画面で見えるよう、案内のすぐ下に出す（景品シートの注意書きから抜き出す） -->
+    <div id="ageTop"></div>
     <!-- 11/27 最初の画面の並び：案内 → 景品引換番号（達成した人だけ）→ あなたのスタンプ → 景品 → 参加店 → 履歴 → 豆知識 -->
     <section class="card prize hidden" id="prizeCard">
       <h2>景品引換番号</h2>
@@ -356,11 +360,12 @@
     /* 11/27 受付時間はページ側で固定表示（景品シートの notes とは別） */
     /* 11/30ご指示：景品の残りをセットのすぐ下に大きく */
     h += '<p class="remain">景品の残り <b id="giftRemain">' + esc(lastRemain) + '</b>個</p>';
+    h += '<p class="order">※スタンプをためた順ではなく、<br>総合案内で<b>引き換えた順</b>です</p>';
     h += '<p style="margin:6px 0 4px;font-weight:700;font-size:16px;color:#222">景品の引き換えは毎日20時まで<br><span style="font-weight:400;font-size:13px">（BTS土佐の営業時間 8:10〜21時ごろ・発売レース終了まで）</span></p>';
     /* 20歳以上の注意書きは赤枠で目立たせる。ほかの注意書きは濃い黒文字 */
     var age = p.notes.filter(function (n) { return /20歳以上/.test(n); });
     var rest = p.notes.filter(function (n) { return !/20歳以上/.test(n); });
-    age.forEach(function (n) { h += '<span class="agenote">' + esc(n).replace(/。(?=.)/g, '。<br>') + '</span>'; });
+    $('ageTop').innerHTML = age.map(function (n) { return '<span class="agenote top">' + esc(n).replace(/。(?=.)/g, '。<br>') + '</span>'; }).join('');
     h += '<p class="gnotes">' + rest.map(esc).join('<br>') + '</p>';
     $('giftCard').innerHTML = h;
     renderSetPick();
