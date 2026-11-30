@@ -40,7 +40,7 @@
   .remain{text-align:center;font-size:18px;font-weight:700;color:#222;margin:12px 0 4px}
   .remain b{font-size:34px;color:#C0392B;margin:0 2px}
   .gnotes{margin:0;font-size:13.5px;color:#222;line-height:1.6}
-  .agenote{display:block;margin:10px 0;padding:8px 10px;border:2px solid #C0392B;border-radius:10px;background:#fff5f3;color:#C0392B;font-weight:700;font-size:15px;text-align:center}
+  .agenote{display:block;margin:10px 0;padding:8px 10px;border:2px solid #C0392B;border-radius:10px;background:#fff5f3;color:#C0392B;font-weight:700;font-size:15px;text-align:left}
   .hist{margin-top:12px !important}
   .hist li{font-size:13px !important;padding:6px 0 !important}
   .stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
@@ -360,7 +360,7 @@
     /* 20歳以上の注意書きは赤枠で目立たせる。ほかの注意書きは濃い黒文字 */
     var age = p.notes.filter(function (n) { return /20歳以上/.test(n); });
     var rest = p.notes.filter(function (n) { return !/20歳以上/.test(n); });
-    age.forEach(function (n) { h += '<span class="agenote">' + esc(n) + '</span>'; });
+    age.forEach(function (n) { h += '<span class="agenote">' + esc(n).replace(/。(?=.)/g, '。<br>') + '</span>'; });
     h += '<p class="gnotes">' + rest.map(esc).join('<br>') + '</p>';
     $('giftCard').innerHTML = h;
     renderSetPick();
