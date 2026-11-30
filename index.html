@@ -42,6 +42,12 @@
   .gnotes{margin:0;font-size:13.5px;color:#222;line-height:1.6}
   .agenote{display:block;margin:10px 0;padding:8px 10px;border:2px solid #C0392B;border-radius:10px;background:#fff5f3;color:#C0392B;font-weight:700;font-size:15px;text-align:left}
   .agenote.top{margin:0 0 14px;font-size:14px}
+  .ph{display:inline-block}
+  .hours{margin:8px 0 4px;font-size:13.5px;color:#222;line-height:1.6}
+  .hours b{font-size:16px}
+  .gnotes{list-style:none;padding:0;margin:8px 0 0;font-size:13.5px;color:#222;line-height:1.6}
+  .gnotes li{position:relative;padding-left:1em;margin:5px 0}
+  .gnotes li:before{content:'・';position:absolute;left:0}
   .order{text-align:center;font-size:14px;font-weight:700;color:#C0392B;margin:0 0 10px}
   .hist{margin-top:12px !important}
   .hist li{font-size:13px !important;padding:6px 0 !important}
@@ -133,7 +139,7 @@
       <h2>景品引換番号</h2>
       <div class="code" id="prizeCode">----</div>
       <div id="prizeState"></div>
-      <p class="muted">BTS土佐の総合案内でこの画面をスタッフにお見せください。<br>20歳以上の方に限ります（身分証明書をお持ちください）。<br><b>景品の引き換えは毎日20時まで</b>（営業時間 8:10〜21時ごろ・発売レース終了まで）<br>引換期限：<span id="deadline"></span>／景品の残り：<span id="remaining"></span>個</p>
+      <p class="muted" style="line-height:1.7"><span class="ph">BTS土佐の総合案内で</span><span class="ph">この画面をスタッフにお見せください。</span><br><span class="ph">20歳以上の方に限ります</span><span class="ph">（身分証明書をお持ちください）。</span><br><b class="ph">景品の引き換えは毎日20時まで</b><br><span class="ph">営業時間 8:10〜21時ごろ</span><span class="ph">（発売レース終了まで）</span><br><span class="ph">引換期限：<span id="deadline"></span></span><span class="ph">／景品の残り：<span id="remaining"></span>個</span></p>
       <div id="staffBox">
         <details>
           <summary>スタッフ用：交換済みにする</summary>
@@ -331,7 +337,7 @@
   /* 景品欄（スプレッドシート「景品」シートの内容で描き直す。読み込み前はこの初期値） */
   var DEFAULT_PRIZE = {
     title: 'スタンプ5個でもらえる景品',
-    lead: ['AセットかBセットのどちらか1つを選べます。'],
+    lead: ['下記のセットのどちらか1つを選べます。'],
     prizes: [
       { label: 'Aセット', name: '高知の晩酌セット', items: ['酔鯨 純米吟醸 吟麗 300ml'], desc: [], remaining: null },
       { label: 'Bセット', name: '高知のノンアルセット', items: ['高知くらふと文旦サイダー 約195ml'], desc: [], remaining: null }
@@ -340,6 +346,12 @@
     notes: ['先着30名（景品の引き換え順）・20歳以上の方に限ります。', '受け取り：BTS土佐 総合案内（香南市赤岡町986-2）、12月30日まで', 'セット内容は変更になる場合があります。']
   };
   var lastRemain = '--', curPrize = DEFAULT_PRIZE;
+  /* 11/30 文を句読点・かっこの区切りで小さなかたまりにし、かたまりの途中では折り返さない（スマホで「…終／了まで」のような改行を防ぐ） */
+  function phr(t) {
+    /* 古いiPhoneでも動くよう、後読みの正規表現は使わない */
+    return esc(t).replace(/([。、）：])/g, '$1\u0001').replace(/（/g, '\u0001（').split('\u0001').filter(function (x) { return x; })
+      .map(function (x) { return '<span class="ph">' + x + '</span>'; }).join('');
+  }
   function renderPrize(p) {
     if (!p || !p.prizes) p = DEFAULT_PRIZE;
     curPrize = p;
@@ -361,12 +373,13 @@
     /* 11/30ご指示：景品の残りをセットのすぐ下に大きく */
     h += '<p class="remain">景品の残り <b id="giftRemain">' + esc(lastRemain) + '</b>個</p>';
     h += '<p class="order">※スタンプをためた順ではなく、<br>総合案内で<b>引き換えた順</b>です</p>';
-    h += '<p style="margin:6px 0 4px;font-weight:700;font-size:16px;color:#222">景品の引き換えは毎日20時まで<br><span style="font-weight:400;font-size:13px">（BTS土佐の営業時間 8:10〜21時ごろ・発売レース終了まで）</span></p>';
+    h += '<p class="hours"><b>景品の引き換えは毎日20時まで</b><br>' + phr('BTS土佐の営業時間 8:10〜21時ごろ（発売レース終了まで）') + '</p>';
     /* 20歳以上の注意書きは赤枠で目立たせる。ほかの注意書きは濃い黒文字 */
     var age = p.notes.filter(function (n) { return /20歳以上/.test(n); });
     var rest = p.notes.filter(function (n) { return !/20歳以上/.test(n); });
     $('ageTop').innerHTML = age.map(function (n) { return '<span class="agenote top">' + esc(n).replace(/。(?=.)/g, '。<br>') + '</span>'; }).join('');
-    h += '<p class="gnotes">' + rest.map(esc).join('<br>') + '</p>';
+    /* 11/30ご指示：改行位置を見栄え良く。注意書きは1件ずつ「・」付きで並べ、語句の途中で折り返さない */
+    h += '<ul class="gnotes">' + rest.map(function (n) { return '<li>' + phr(n) + '</li>'; }).join('') + '</ul>';
     $('giftCard').innerHTML = h;
     renderSetPick();
   }
